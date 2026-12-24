@@ -6,6 +6,7 @@ import os
 import secrets
 import shutil
 import socket
+import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -167,7 +168,9 @@ def main():
     serwer = zrob_serwer(("0.0.0.0", port), magazyn, zrodla, token)
     zrodla.start()
     a = "http://%s:%d" % (adres_w_sieci(), port)
-    print("Tablet:  %s/tablet\nTelefon: %s/edit\nToken:   %s\nZatrzymanie: Ctrl+C" % (a, a, token), flush=True)
+    # token tylko w terminalu: w usłudze to wyjście trafia do logu systemowego
+    jaki = token if sys.stdout.isatty() else "nie wypisuję poza terminalem, zajrzyj do token.txt albo PANEL_TOKEN"
+    print("Tablet:  %s/tablet\nTelefon: %s/edit\nToken:   %s\nZatrzymanie: Ctrl+C" % (a, a, jaki), flush=True)
     try:
         serwer.serve_forever()
     except KeyboardInterrupt:

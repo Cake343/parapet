@@ -34,7 +34,7 @@ Dane na zrzutach są zmyślone.
 Potrzebujesz Pythona 3.9 lub nowszego. Nie ma nic do instalowania.
 
 1. Pobierz repozytorium i uruchom w nim `python3 panel.py`.
-2. Serwer wypisze adres dla tabletu, adres dla telefonu i token.
+2. Serwer wypisze adres dla tabletu, adres dla telefonu i token. Uruchomiony jako usługa nie wypisuje tokenu, żeby nie trafił do logu: znajdziesz go w `token.txt`. Przy włączonym VPN-ie wypisany adres może być adresem VPN-a. Wtedy wpisz adres komputera w Wi-Fi.
 3. Na tablecie otwórz `http://ADRES:8080/tablet`. W Chrome wybierz „Dodaj do ekranu głównego”, żeby zniknął pasek adresu.
 4. Na telefonie otwórz `http://ADRES:8080/edit`, wpisz token i ustaw przystanek, plan i kolory.
 
