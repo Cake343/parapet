@@ -198,6 +198,7 @@ button,.guz{display:inline-block;min-height:52px;padding:0 24px;border:0;border-
 .cichy{background:%(zakladka)s;color:%(tusz)s;border-radius:16px;min-height:44px;line-height:44px;padding:0 16px}
 .poz{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:2px solid %(zakladka)s}
 .poz>:first-child{flex:1;overflow-wrap:anywhere}.poz form,.poz button{flex:none}a{color:inherit}.skr{text-decoration:line-through;opacity:.75}
+footer{display:flex;align-items:center;gap:12px;margin:28px 4px 0}
 summary{font:17px/44px G9,G9e,sans-serif;cursor:pointer}.kom{border-radius:20px;padding:14px 18px;margin:0 0 12px;background:%(pierwszy)s;color:%(na_pierwszym)s}
 .pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.pal label{margin:0;position:relative;border-radius:20px;overflow:hidden;font-size:15px;text-align:center}
 .pal i{display:block;height:44px}.pal input[type=radio]{position:absolute;left:10px;top:10px}.pal label>span{margin:0;line-height:34px;background:%(tlo)s}.pal input[type=color]{height:44px;border:0;border-radius:0;padding:0 0 0 44px;background:none}
@@ -209,7 +210,7 @@ KROJE = "".join('@font-face{font-family:G%d%s;src:url(/font/google-sans-flex-lat
 def szkielet(dane, tresc, tytul="Parapet", kom=""):
     css = KROJE + STYL % zestaw(dane["ustawienia"]["odcien"], dane["ustawienia"]["tryb"] == "ciemny")
     return ('<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<meta name="referrer" content="same-origin"><title>%s</title><style>%s</style></head><body><main>%s%s</main></body></html>'
+            '<meta name="referrer" content="same-origin"><title>%s</title><style>%s</style></head><body><main>%s%s<footer><img src="/logo.png" alt="" width="48" height="48">An Oakloud thing.</footer></main></body></html>'
             % (e(tytul), css, '<div class="kom" role="status">%s</div>' % e(kom) if kom else "", tresc))
 
 

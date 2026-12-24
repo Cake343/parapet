@@ -84,6 +84,9 @@ def zrob_serwer(adres, magazyn, zrodla, token):
             if s.startswith("/font/") and s[6:] in FONTY:
                 with open(os.path.join(TU, "font", s[6:]), "rb") as f:
                     return self.wyslij(f.read(), typ="font/woff", Cache_Control="max-age=31536000")
+            if s == "/logo.png":
+                with open(os.path.join(TU, "logo.png"), "rb") as f:
+                    return self.wyslij(f.read(), typ="image/png", Cache_Control="max-age=86400")
             if s == "/edit" or s.startswith("/edit/"):
                 if "token" in q:
                     return self.wejdz(q["token"])

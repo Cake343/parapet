@@ -299,7 +299,7 @@ class Strona(unittest.TestCase):
 
     def test_adresy(self):
         for a, kod in (("/", 303), ("/tablet", 200), ("/tablet/plan/a", 200), ("/tablet/plan/x", 404), ("/font/../panel.py", 404),
-                       ("/token.txt", 404), ("/dane.json", 404), ("/font/google-sans-flex-latin-900-normal.woff", 200)):
+                       ("/token.txt", 404), ("/logo.png", 200), ("/dane.json", 404), ("/font/google-sans-flex-latin-900-normal.woff", 200)):
             self.assertEqual(self.pytaj("GET", a)[0], kod, a)
 
     def test_lista_przystankow(self):

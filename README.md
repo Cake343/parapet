@@ -27,6 +27,8 @@ Dane na zrzutach są zmyślone.
 
 ![Trzy przykładowe palety](zrzuty/kolory.png)
 
+![Tygodniowy plan zajęć](zrzuty/plan.png)
+
 ## Uruchomienie
 
 Potrzebujesz Pythona 3.9 lub nowszego. Nie ma nic do instalowania.
@@ -105,3 +107,9 @@ Ekran używa tylko prostego HTML, CSS i JavaScriptu z myślą o Androidzie 4.4. 
 - Pogoda: [Open-Meteo](https://open-meteo.com/)
 - Krój: Google Sans Flex na licencji SIL OFL, jej treść jest w `font/`
 - Wygląd nawiązuje do Material 3 Expressive
+
+---
+
+<img src="logo.png" alt="Logo Oakloud" width="48" height="48">
+
+An Oakloud thing.

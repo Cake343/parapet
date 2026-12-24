@@ -281,7 +281,8 @@ def plan(dane, oid, chwila):
     listy = {d: zajecia(dane, oid, d, True) for d in dni}
     dni = [d for d in dni if d.weekday() < 5 or listy[d]]
     t = "%s%s, od %d %s" % (os["nazwa"], " (plan przykładowy)" if os["przykladowy"] else "", pon.day, MIESIACE[pon.month - 1])
-    b = tlo(k) + napis(36, 14, 1200, 60, zmiesc(t, 1180, 40), e(t), k["tusz"])
+    b = tlo(k) + napis(36, 14, 880, 60, zmiesc(t, 870, 40), e(t), k["tusz"])
+    b += napis(930, 14, 262, 60, 24, "An Oakloud thing.", k["tusz"], "m r") + '<img class="p" src="/logo.png" alt="" style="left:1208px;top:20px;width:48px;height:48px">'
     w = (1240 - 8 * (len(dni) - 1)) // len(dni)
     for i, d in enumerate(dni):
         x, jest = 20 + i * (w + 8), d == dzis
