@@ -1,0 +1,5 @@
+# Prywatne: Twój plan, notatki i token zostają na Twoim komputerze.
+dane.json
+dane.json.*
+token.txt
+__pycache__/

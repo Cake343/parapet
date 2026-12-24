@@ -1,0 +1,219 @@
+{
+  "wersja": 3,
+  "osoby": [
+    {
+      "id": "osoba1",
+      "nazwa": "Ola",
+      "przykladowy": false,
+      "plan": [
+        {
+          "id": "o1",
+          "dzien": 1,
+          "od": "10:15",
+          "do": "12:00",
+          "typ": "W",
+          "przedmiot": "Historia sztuki",
+          "sala": "A 12",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "o2",
+          "dzien": 1,
+          "od": "12:15",
+          "do": "14:00",
+          "typ": "C",
+          "przedmiot": "Rysunek",
+          "sala": "B 3",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "o3",
+          "dzien": 2,
+          "od": "09:15",
+          "do": "11:00",
+          "typ": "W",
+          "przedmiot": "Fizyka",
+          "sala": "A 1",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "o4",
+          "dzien": 3,
+          "od": "11:15",
+          "do": "13:00",
+          "typ": "L",
+          "przedmiot": "Fotografia",
+          "sala": "C 7",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "o5",
+          "dzien": 4,
+          "od": "10:15",
+          "do": "12:00",
+          "typ": "W",
+          "przedmiot": "Statystyka",
+          "sala": "A 12",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "o6",
+          "dzien": 4,
+          "od": "12:15",
+          "do": "14:00",
+          "typ": "C",
+          "przedmiot": "Statystyka",
+          "sala": "B 5",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "o7",
+          "dzien": 5,
+          "od": "08:15",
+          "do": "10:00",
+          "typ": "W",
+          "przedmiot": "Biologia",
+          "sala": "A 1",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        }
+      ]
+    },
+    {
+      "id": "osoba2",
+      "nazwa": "Kuba",
+      "przykladowy": false,
+      "plan": [
+        {
+          "id": "k1",
+          "dzien": 1,
+          "od": "08:15",
+          "do": "10:00",
+          "typ": "W",
+          "przedmiot": "Chemia",
+          "sala": "D 2",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "k2",
+          "dzien": 2,
+          "od": "12:15",
+          "do": "14:00",
+          "typ": "L",
+          "przedmiot": "Chemia",
+          "sala": "D 9",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "k3",
+          "dzien": 3,
+          "od": "09:15",
+          "do": "11:00",
+          "typ": "C",
+          "przedmiot": "Angielski",
+          "sala": "E 4",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "k4",
+          "dzien": 4,
+          "od": "13:15",
+          "do": "15:00",
+          "typ": "W",
+          "przedmiot": "Ekonomia",
+          "sala": "E 1",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        },
+        {
+          "id": "k5",
+          "dzien": 5,
+          "od": "10:15",
+          "do": "12:00",
+          "typ": "C",
+          "przedmiot": "Ekonomia",
+          "sala": "E 6",
+          "od_daty": null,
+          "do_daty": null,
+          "co_ile_tygodni": 1,
+          "niepewne": false,
+          "uwaga": null
+        }
+      ]
+    }
+  ],
+  "odwolane": [],
+  "jednorazowe": [],
+  "wolne": [],
+  "notatka": {
+    "tekst": "Kupić mleko, paczka do 20:00",
+    "zmieniono": null
+  },
+  "przystanek": {
+    "stopId": 2002,
+    "nazwa": "Dworzec Główny 02",
+    "linie": []
+  },
+  "kolej": {
+    "nazwa": "Śmieci",
+    "teraz": "osoba1"
+  },
+  "ustawienia": {
+    "ciemny_od": "20:00",
+    "noc_od": "23:00",
+    "noc_do": "06:00",
+    "ostrzegaj_od": "20:00",
+    "zolte_przed": "10:00",
+    "czerwone_do": "08:15",
+    "wietrz_od": 60,
+    "lat": 54.35,
+    "lon": 18.65,
+    "tryb": "auto",
+    "odcien": 200,
+    "noc_wlaczona": true,
+    "dojscie_od": 5,
+    "dojscie_do": 7
+  }
+}
