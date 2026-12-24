@@ -1,0 +1,7 @@
+*
+!*.py
+!dane.przyklad.json
+!logo.png
+!font
+test_panel.py
+__pycache__

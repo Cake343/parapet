@@ -3,3 +3,4 @@ dane.json
 dane.json.*
 token.txt
 __pycache__/
+.env

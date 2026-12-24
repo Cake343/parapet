@@ -163,11 +163,11 @@ def main():
     if not os.path.exists(plik):
         shutil.copyfile(os.path.join(TU, "dane.przyklad.json"), plik)
     magazyn = Magazyn(plik)
-    token = wczytaj_token(os.path.join(TU, "token.txt"))
+    token = wczytaj_token(os.path.join(os.path.dirname(os.path.abspath(plik)), "token.txt"))
     zrodla = Zrodla(magazyn)
     serwer = zrob_serwer(("0.0.0.0", port), magazyn, zrodla, token)
     zrodla.start()
-    a = "http://%s:%d" % (adres_w_sieci(), port)
+    a = "http://%s:%d" % (os.environ.get("PANEL_ADRES") or adres_w_sieci(), port)
     # token tylko w terminalu: w usłudze to wyjście trafia do logu systemowego
     jaki = token if sys.stdout.isatty() else "nie wypisuję poza terminalem, zajrzyj do token.txt albo PANEL_TOKEN"
     print("Tablet:  %s/tablet\nTelefon: %s/edit\nToken:   %s\nZatrzymanie: Ctrl+C" % (a, a, jaki), flush=True)

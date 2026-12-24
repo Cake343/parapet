@@ -29,7 +29,34 @@ Dane na zrzutach są zmyślone.
 
 ![Tygodniowy plan zajęć](zrzuty/plan.png)
 
-## Uruchomienie
+## Uruchomienie w Dockerze
+
+```sh
+git clone https://github.com/Cake343/parapet
+cd parapet
+docker compose up -d --build
+docker compose exec panel cat /dane/token.txt
+```
+
+Ostatnie polecenie pokazuje token do edycji. Na tablecie otwórz `http://ADRES:8080/tablet`, a na telefonie `http://ADRES:8080/edit`, gdzie `ADRES` to adres komputera z Dockerem. Kontener wstaje sam po restarcie komputera, o ile sam Docker startuje z systemem.
+
+Własny token, port albo adres karty sieciowej ustawisz w `.env`: skopiuj `.env.przyklad` i uruchom ponownie `docker compose up -d`.
+
+**Aktualizacja:** `git pull && docker compose up -d --build`. Dane i token są w woluminie `dane`, poza obrazem, więc zostają. Usuwa je dopiero `docker compose down -v`.
+
+**Przeniesienie danych** z innego komputera, gdy `dane.json` leży w bieżącym katalogu:
+
+```sh
+docker compose down
+docker compose run --rm -T panel sh -c 'cat > /dane/dane.json' < dane.json
+docker compose up -d
+```
+
+**Kopia zapasowa:** `docker compose exec -T panel cat /dane/dane.json > kopia.json`
+
+Docker otwiera port z pominięciem reguł `ufw` i `firewalld`. Żeby panel był tylko w jednej sieci, wpisz w `.env` adres komputera w tej sieci jako `PANEL_IP`.
+
+## Uruchomienie bez Dockera
 
 Potrzebujesz Pythona 3.9 lub nowszego. Nie ma nic do instalowania.
 
@@ -48,15 +75,17 @@ Przy pierwszym uruchomieniu powstaje `dane.json` z przykładowymi danymi z `dane
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
-| `PANEL_PORT` | `8080` | Port serwera. |
+| `PANEL_PORT` | `8080` | Port serwera. W Dockerze: port na komputerze. |
 | `PANEL_DANE` | `dane.json` obok kodu | Plik z danymi. |
-| `PANEL_TOKEN` | losowy, w `token.txt` | Token do `/edit`. |
+| `PANEL_TOKEN` | losowy, w `token.txt` obok danych | Token do `/edit`. |
+| `PANEL_ADRES` | adres komputera w sieci | Adres wypisywany przy starcie. |
 
 ## Bezpieczeństwo
 
 - Panel jest pomyślany do sieci domowej i używa zwykłego HTTP. Nie wystawiaj go do internetu.
 - Każdy w sieci zobaczy `/tablet` i przełączy „Czyja kolej”. Reszta zmian wymaga tokenu.
-- `dane.json` i `token.txt` są w `.gitignore`.
+- `dane.json`, `token.txt` i `.env` są w `.gitignore` i nie trafiają do obrazu Dockera.
+- Kontener działa bez roota, a zapisywać może tylko w `/dane`.
 
 ## Dane
 
@@ -89,17 +118,17 @@ Współrzędne `lat` i `lon` zmienisz na razie tylko w pliku.
 | `zrodla.py` | Odjazdy ZTM i pogoda. |
 | `kolory.py` | Palety liczone z jednego odcienia. |
 | `dane.py` | Plan zajęć, ostrzeżenia i zapis pliku. |
+| `Dockerfile`, `compose.yaml` | Obraz i uruchamianie w Dockerze. |
 | `test_panel.py` | Testy, uruchamiane przez `python3 -m unittest`. |
 
 ## Stary tablet
 
-Ekran używa tylko prostego HTML, CSS i JavaScriptu z myślą o Androidzie 4.4. Na prawdziwym urządzeniu nie był jeszcze sprawdzony.
+Ekran używa tylko prostego HTML, CSS i JavaScriptu z myślą o Androidzie 4.4. Działa na Samsungu Galaxy Tab E (SM-T560) z Androidem 7.1.2. Na Androidzie 4.4 nie był sprawdzony.
 
 ## W planach
 
 - temperatura i wilgotność pokoju z Arduino po USB (miejsce na ekranie już jest)
 - alerty z Zabbixa
-- autostart na domowym serwerze
 
 ## Źródła i licencje
 
