@@ -176,7 +176,7 @@ def godziny(dane, f, _):
     pola = [("ciemny_od", "Ciemny od"), ("noc_od", "Noc od"), ("noc_do", "Noc do"), ("ostrzegaj_od", "Ostrzegaj od"),
             ("zolte_przed", "Ostrzegaj, gdy ktoś zaczyna przed"), ("czerwone_do", "Alarm, gdy zaczyna do")]
     nowe = {p: godzina(f, p, n) for p, n in pola}
-    dane["ustawienia"].update(nowe, noc_wlaczona=bool(f.get("noc_wlaczona")), wietrz_od=liczba(f, "wietrz_od", "Wilgotność", 30, 100))
+    dane["ustawienia"].update(nowe, noc_wlaczona=bool(f.get("noc_wlaczona")), noc_przygaszona=bool(f.get("noc_przygaszona")), wietrz_od=liczba(f, "wietrz_od", "Wilgotność", 30, 100))
 
 
 AKCJE = {a.__name__: a for a in (notatka, odwolaj, jednorazowe, usun_jednorazowe, zapisz_zajecia, usun_zajecia, osoba_zmien, wolne,
@@ -316,7 +316,7 @@ def glowna(dane, chwila, kom=""):
     s += formularz("wyglad", '<div class="pal">%s</div>' % pal + wybor("tryb", "Tryb", [("auto", "Automatyczny: jasny w dzień, ciemny wieczorem"), ("jasny", "Zawsze jasny"), ("ciemny", "Zawsze ciemny")], u["tryb"])) + "</section>"
 
     s += "<section><h2>Godziny i progi</h2>" + formularz("godziny", pole("ciemny_od", "Tryb automatyczny: ciemny od", u["ciemny_od"], "time", "required")
-         + haczyk("noc_wlaczona", "W nocy tylko przygaszony zegar", u["noc_wlaczona"]) + '<div class="dwa">' + pole("noc_od", "Noc od", u["noc_od"], "time", "required") + pole("noc_do", "Noc do", u["noc_do"], "time", "required") + "</div>"
+         + haczyk("noc_wlaczona", "W nocy tylko zegar", u["noc_wlaczona"]) + haczyk("noc_przygaszona", "Przygaś zegar w nocy", u.get("noc_przygaszona")) + '<div class="dwa">' + pole("noc_od", "Noc od", u["noc_od"], "time", "required") + pole("noc_do", "Noc do", u["noc_do"], "time", "required") + "</div>"
          + pole("ostrzegaj_od", "Ostrzegaj o jutrzejszym poranku od", u["ostrzegaj_od"], "time", "required") + pole("zolte_przed", "Ostrzegaj, gdy ktoś zaczyna przed", u["zolte_przed"], "time", "required")
          + pole("czerwone_do", "Czerwony alarm, gdy zaczyna najpóźniej o", u["czerwone_do"], "time", "required") + pole("wietrz_od", "„Wywietrz” od wilgotności (%)", u["wietrz_od"], "number", 'min="30" max="100" required')) + "</section>"
     return szkielet(dane, s, "Parapet, edycja", kom)

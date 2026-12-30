@@ -213,6 +213,7 @@
     "tryb": "auto",
     "odcien": 200,
     "noc_wlaczona": true,
+    "noc_przygaszona": false,
     "dojscie_od": 5,
     "dojscie_do": 7
   }

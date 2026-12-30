@@ -15,7 +15,8 @@ Dane na zrzutach są zmyślone.
 - **Ostrzeżenie wieczorne** mówi, kto ma jutro na rano.
 - **Dwa plany zajęć**, Twój i współlokatora, otwierają się dotknięciem. Działają zajęcia co dwa tygodnie, odwołane, jednorazowe i dni wolne.
 - **Pogoda** pochodzi z Open-Meteo i nie wymaga klucza.
-- **Noc:** zostaje tylko przygaszony zegar.
+- **Noc:** zostaje tylko zegar na czarnym tle. Możesz go przygasić w ustawieniach, jeśli tablet nie robi tego sam.
+- **Wolne:** w przerwie ekran pokazuje, do kiedy jest wolne, zamiast pierwszych zajęć po niej.
 - **Kolory:** 9 palet lub własny kolor, tryb jasny, ciemny albo automatyczny.
 - **Awarie widać wprost:** gdy ZTM, pogoda albo sam serwer nie odpowiada, ekran o tym mówi.
 
@@ -23,7 +24,9 @@ Dane na zrzutach są zmyślone.
 |---|---|
 | ![Pasek autobusów urósł i jest żółty](zrzuty/wychodz.png) | ![Ostrzeżenie o porannych zajęciach](zrzuty/wieczor.png) |
 | **Noc** | **ZTM nie odpowiada** |
-| ![Przygaszony zegar](zrzuty/noc.png) | ![Komunikat o awarii i ostatnie znane godziny](zrzuty/awaria.png) |
+| ![Zegar na czarnym tle](zrzuty/noc.png) | ![Komunikat o awarii i ostatnie znane godziny](zrzuty/awaria.png) |
+
+![Ekran w czasie wolnego](zrzuty/wolne.png)
 
 ![Trzy przykładowe palety](zrzuty/kolory.png)
 

@@ -110,3 +110,16 @@ def najblizsze(dane, oid, chwila):
         if lista:
             return dzien, lista
     return None, []
+
+
+def wolne_do(dane, oid, chwila):
+    """Ostatni wolny dzień, gdy przed następnymi zajęciami jest przerwa. None, gdy zajęcia są dziś lub jutro."""
+    dzis = chwila.date()
+    dzien, lista = najblizsze(dane, oid, chwila)
+    if lista and dzien <= dzis + dt.timedelta(1):
+        return None
+    ostatni = dzien - dt.timedelta(1) if lista else dzis + dt.timedelta(14)
+    przerwy = [w["do"] for w in dane["wolne"] if w["od"] <= ostatni.isoformat() and w["do"] >= dzis.isoformat()]
+    if not przerwy:
+        return None
+    return ostatni if lista else dt.date.fromisoformat(max(przerwy))

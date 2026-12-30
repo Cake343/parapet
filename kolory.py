@@ -53,3 +53,7 @@ def zestaw(h, ciemny):
 
 def nocne(h):
     return oklch(.40, .045, h), oklch(.50, .055, h)
+
+
+def nocne_jasne(h):
+    return oklch(.92, .045, h), oklch(.92, .045, h)

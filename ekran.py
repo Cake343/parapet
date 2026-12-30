@@ -3,8 +3,8 @@ import datetime as dt
 import math
 from html import escape as e
 
-from dane import najblizsze, ostrzezenie, w_nocy, zajecia
-from kolory import ALARM, NA_UWADZE, UWAGA, nocne, zestaw
+from dane import najblizsze, ostrzezenie, w_nocy, wolne_do, zajecia
+from kolory import ALARM, NA_UWADZE, UWAGA, nocne, nocne_jasne, zestaw
 from zrodla import opis_pogody
 
 DNI = "poniedziałek wtorek środa czwartek piątek sobota niedziela".split()
@@ -41,7 +41,7 @@ var c=x.status===200&&x.getResponseHeader("X-Czas"),n=new Date().getTime();
 if(c){if(wraca){location.replace("/tablet");return}
 c=c.split(":");baza=(c[0]*3600+c[1]*60+ +c[2])-n/1000;while(baza<0)baza+=86400*1000;ostatnio=n;document.body.className="";
 if(x.responseText!==stare){stare=x.responseText;document.getElementById("e").innerHTML=stare}}
-else if(n-ostatnio>60000){document.getElementById("off").innerHTML="Brak połączenia z serwerem"+
+else if(n-ostatnio>60000){document.getElementById("off").innerHTML="Brak serwera"+
 (baza===null?"":" od "+godz(ostatnio));document.body.className="off"}
 setTimeout(pytaj,POWROT?10000:20000)};
 var limit=setTimeout(function(){x.abort()},15000);x.send()}
@@ -91,7 +91,7 @@ def paleta(dane, chwila):
 
 
 def zakladki(dane, k, wybrana):
-    lista = [("/tablet", "Teraz", None)] + [("/tablet/plan/" + o["id"], "Plan: " + o["nazwa"], o["id"]) for o in dane["osoby"]]
+    lista = [("/tablet", "Teraz", None)] + [("/tablet/plan/" + o["id"], o["nazwa"], o["id"]) for o in dane["osoby"]]
     w = (1240 - 12 * (len(lista) - 1)) // len(lista)
     html = ""
     for i, (adres, tekst, oid) in enumerate(lista):
@@ -108,15 +108,16 @@ def tlo(k):
 
 def noc(dane, zrodla, chwila):
     o = ostrzezenie(dane, chwila)
-    slaby, mocny = nocne(dane["ustawienia"]["odcien"])
+    u = dane["ustawienia"]
+    slaby, mocny = (nocne if u.get("noc_przygaszona") else nocne_jasne)(u["odcien"])
     b = pole(0, 0, 1280, 800, styl="background:#000")
     b += pole(0, 120, 1280, 380, '<span id="zegar">%s</span>' % chwila.strftime("%H:%M"), "c",
               "font-size:420px;line-height:380px;letter-spacing:-.03em;color:" + slaby)
     if o:
-        t = "%s ma %s na %s%s" % (o["kto"], o["kiedy"], o["od"], " (niepewne)" if o["niepewne"] else "")
+        t = "%s: %s %s%s" % (o["kto"], o["kiedy"], o["od"], "?" if o["niepewne"] else "")
         b += napis(20, 535, 1240, 66, zmiesc(t, 1200, 54), e(t), mocny, "c")
     if zrodla.pokoj:
-        b += napis(20, 615, 1240, 46, 36, "Pokój %s°, wilgotność %d%%" % (liczba(zrodla.pokoj["temp"]), zrodla.pokoj["wilg"]), slaby, "m c")
+        b += napis(20, 615, 1240, 46, 36, "Pokój %s°, %d%%" % (liczba(zrodla.pokoj["temp"]), zrodla.pokoj["wilg"]), slaby, "m c")
     # Dotknięcie w nocy pokazuje na minutę zwykły ekran.
     return '<a href="/tablet?pelny=1">%s</a>' % b
 
@@ -165,13 +166,12 @@ def autobusy(dane, zrodla, chwila, k):
         return b
     b = kafel(20, 510, 1240, 100, k["wiersz"], "48px")
     if awaria:
-        t = "ZTM nie odpowiada. " + ("Dane z %s" % z.strftime("%H:%M") if z else "Nie mam jeszcze danych")
+        t = "Brak ZTM" + (" od %s" % z.strftime("%H:%M") if z else "")
         b += pole(20, 510, 600, 100, t, "m", "background:%s;color:%s;border-radius:48px;font-size:32px;line-height:100px;text-indent:36px" % (UWAGA, NA_UWADZE))
         for i, o in enumerate(lista[:2]):
             b += kurs(652 + i * 300, 510, 290, 100, o, chwila, k, True)
     elif not lista:
-        linie = dane["przystanek"]["linie"]
-        b += napis(56, 510, 1170, 100, 36, "Brak odjazdów, na które zdążysz" + (" (%s)" % e(", ".join(linie)[:24]) if linie else ""), k["tusz"], "m")
+        b += napis(56, 510, 1170, 100, 36, "Brak odjazdów", k["tusz"], "m")
     for i, o in enumerate([] if awaria else lista[:3]):
         b += kurs(44 + i * 400, 510, 398, 100, o, chwila, k)
     return b
@@ -185,7 +185,7 @@ def kiedy(dzien, chwila):
 def za_ile(od, chwila):
     m = int(od[:2]) * 60 + int(od[3:]) - chwila.hour * 60 - chwila.minute
     if m < 0:
-        return "trwają od %d min" % -m
+        return "od %d min" % -m
     return "zaraz" if m == 0 else "za %d min" % m if m < 90 else "za %d h %02d min" % divmod(m, 60)
 
 
@@ -196,16 +196,22 @@ def nastepne(dane, chwila, k):
     dzien, lista = najblizsze(dane, os["id"], chwila)
     tlo_, kolor = (ALARM if alarm["alarm"] else UWAGA, NA_UWADZE) if alarm else (k["pierwszy"], k["na_pierwszym"])
     b = kafel(650, 20, 610, 300, tlo_, "48px")
+    wolne = wolne_do(dane, os["id"], chwila)
+    if wolne:
+        t = "do %d %s" % (wolne.day, MIESIACE[wolne.month - 1])
+        return b + napis(684, 76, 540, 140, 136, "Wolne", kolor) + napis(690, 220, 540, 60, 48, t, kolor, "m"), os, None
     if not lista:
-        return b + napis(690, 90, 530, 90, 64, "Brak zajęć", kolor) + napis(690, 180, 530, 50, 36, "przez najbliższe 2 tygodnie", kolor, "m"), os, []
+        return b + napis(690, 125, 530, 90, 84, "Brak zajęć", kolor), os, None
     z = lista[0]
     if alarm:
-        gora = "%s %s %s na rano" % (os["nazwa"], "może mieć" if z["niepewne"] else "ma", alarm["kiedy"])
+        gora = "%s, %s" % (os["nazwa"], alarm["kiedy"])
     else:
-        gora = "%s, %s%s" % (os["nazwa"], kiedy(dzien, chwila) or za_ile(z["od"], chwila), ", niepewne" if z["niepewne"] else "")
+        gora = "%s, %s" % (os["nazwa"], kiedy(dzien, chwila) or za_ile(z["od"], chwila))
+    if z["niepewne"]:
+        gora += "?"
     if os["przykladowy"]:
         gora += " (przykład)"
-    b += napis(690, 36, 540, 50, zmiesc(gora, 535, 38), e(gora), kolor, "m") + napis(684, 88, 400, 140, 136, z["od"], kolor)
+    b += napis(690, 36, 540, 50, zmiesc(gora, 535, 46), e(gora), kolor, "m") + napis(684, 88, 400, 140, 136, z["od"], kolor)
     sala = z["sala"].split(" ", 1)
     for i, t in enumerate(sala):
         b += napis(1056, 160 - 28 * len(sala) + 56 * i, 176, 56, zmiesc(t, 172, 52, znak=.7), e(t), kolor, "r")
@@ -243,18 +249,18 @@ def glowny(dane, zrodla, chwila):
     wietrz = bool(s) and s["wilg"] >= dane["ustawienia"]["wietrz_od"]
     b += kafel(334, g, c, c, UWAGA if wietrz else k["pokoj"], "%dpx" % (c * 3 // 10))
     b += napis(334, g, c, c, rozmiar, "%d°" % round(s["temp"]) if s else "–", NA_UWADZE if wietrz else k["na_pokoju"], "c")
-    gora, dol = "Wywietrz" if wietrz else "w pokoju", "wilg. %d%%" % s["wilg"] if s else "niedostępny"
+    gora, dol = "Wywietrz" if wietrz else "w pokoju", "%d%%" % s["wilg"] if s else "brak"
     tx += 314
     b += napis(tx, y + h // 2 - 38, tw, 38, podpis(gora + " " * wietrz, dol), gora, k["tusz"], "" if wietrz else "m") + napis(tx, y + h // 2, tw, 38, podpis(gora + " " * wietrz, dol), dol, k["tusz"], "m")
 
     b += kafel(650, y, 610, h, k["wiersz"], "48px")
-    wiersze = ["Potem %s %s%s" % (potem[0]["od"], potem[0]["przedmiot"], ", " + potem[0]["sala"] if potem[0]["sala"] else "") if potem else "Potem już wolne"]
+    wiersze = ["Potem %s %s%s" % (potem[0]["od"], potem[0]["przedmiot"], ", " + potem[0]["sala"] if potem[0]["sala"] else "") if potem else "Potem wolne"] if potem is not None else []
     for inna in dane["osoby"]:
         if inna is not os:
             dzien, lista = najblizsze(dane, inna["id"], chwila)
-            t = " ".join(v for v in (kiedy(dzien, chwila), lista[0]["od"], lista[0]["przedmiot"]) if v) if lista else "bez zajęć"
+            t = "wolne" if wolne_do(dane, inna["id"], chwila) else " ".join(v for v in (kiedy(dzien, chwila), lista[0]["od"], lista[0]["przedmiot"]) if v) if lista else "bez zajęć"
             wiersze.append("%s: %s" % (inna["nazwa"], t))
-    lh = (h - 16) // len(wiersze)
+    lh = (h - 16) // max(1, len(wiersze))
     for i, t in enumerate(wiersze):
         b += napis(684, y + 8 + i * lh, 545, lh, zmiesc(t, 540, min(34, lh - 8), znak=.53), e(t), k["tusz"], "m")
 
@@ -280,7 +286,7 @@ def plan(dane, oid, chwila):
     dni = [pon + dt.timedelta(i) for i in range(7)]
     listy = {d: zajecia(dane, oid, d, True) for d in dni}
     dni = [d for d in dni if d.weekday() < 5 or listy[d]]
-    t = "%s%s, od %d %s" % (os["nazwa"], " (plan przykładowy)" if os["przykladowy"] else "", pon.day, MIESIACE[pon.month - 1])
+    t = "%s%s" % (os["nazwa"], " (przykład)" if os["przykladowy"] else "")
     b = tlo(k) + napis(36, 14, 880, 60, zmiesc(t, 870, 40), e(t), k["tusz"])
     b += napis(930, 14, 262, 60, 24, "An Oakloud thing.", k["tusz"], "m r") + '<img class="p" src="/logo.png" alt="" style="left:1208px;top:20px;width:48px;height:48px">'
     w = (1240 - 8 * (len(dni) - 1)) // len(dni)
@@ -299,7 +305,7 @@ def plan(dane, oid, chwila):
             b += napis(x + 14, y + 3 + linia, w - 22, linia, zmiesc(z["przedmiot"], w - 22, min(21, linia - 3), 16), e(z["przedmiot"]), k["tusz"], "m")
             b += napis(x + 14, y + 3 + 2 * linia, w - 22, linia, min(20, linia - 4), e(", ".join(v for v in (z["typ"], z["sala"]) if v)), k["tusz"], "m")
     if not any(listy.values()):
-        b += napis(36, 300, 1200, 70, 50, "Brak zajęć w tym tygodniu", k["tusz"], "c")
+        b += napis(36, 300, 1200, 70, 50, "Brak zajęć", k["tusz"], "c")
     return b + zakladki(dane, k, oid)
 
 

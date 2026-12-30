@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 import ekran
 import panel
 import zrodla as zr
-from dane import STREFA, Magazyn, ostrzezenie, w_nocy, zajecia
+from dane import STREFA, Magazyn, ostrzezenie, w_nocy, wolne_do, zajecia
 from kolory import odcien, zestaw
 
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -91,7 +91,7 @@ class Plan(unittest.TestCase):
         self.addCleanup(t.zamknij)
         for os_ in d["osoby"]:
             self.assertIn(os_["nazwa"], ekran.plan(d, os_["id"], o(2026, 11, 26, 12, 0)))
-        self.assertIn("Ola ma jutro na rano", ekran.tablet(d, t.zrodla, o(2026, 11, 26, 21, 40)))
+        self.assertIn("Ola, jutro", ekran.tablet(d, t.zrodla, o(2026, 11, 26, 21, 40)))
 
     def test_ostrzezenie(self):
         d = baza([z()], [z(od="09:15")])
@@ -107,15 +107,40 @@ class Plan(unittest.TestCase):
         t = Tmp(baza([z()]))
         self.addCleanup(t.zamknij)
         tekst = lambda: re.sub(r"(<[^>]+>)+", " ", ekran.tablet(t.magazyn.dane, t.zrodla, o(2026, 11, 26, 21, 40)))
-        self.assertIn("Ala ma jutro na rano 08:15", tekst())
+        self.assertIn("Ala, jutro 08:15", tekst())
         t.magazyn.dane["osoby"][1]["plan"] = [z(id="t2", od="09:15")]
         self.assertIn("Bo: jutro 09:15 Test", tekst())
         t.magazyn.dane["osoby"][0]["plan"][0]["niepewne"] = True
-        self.assertIn("Ala może mieć jutro na rano 08:15", tekst())
+        self.assertIn("Ala, jutro? 08:15", tekst())
+
+    def test_wolne_do(self):
+        d = baza([z(dzien=1, od="09:15")])
+        ile = lambda *a: wolne_do(d, "a", o(*a))
+        self.assertIsNone(ile(2026, 12, 30, 12, 0))  # zwykły tydzień bez przerwy
+        d["wolne"] = [{"od": "2026-12-23", "do": "2027-01-01"}]
+        self.assertEqual(ile(2026, 12, 19, 12, 0), None)  # w poniedziałek są jeszcze zajęcia
+        self.assertEqual(ile(2026, 12, 21, 12, 0), dt.date(2027, 1, 3))  # weekend przed zajęciami też jest wolny
+        self.assertEqual(ile(2026, 12, 30, 12, 0), dt.date(2027, 1, 3))
+        self.assertIsNone(ile(2027, 1, 3, 12, 0))  # zajęcia są jutro
+        d["wolne"][0]["do"] = "2027-02-28"
+        self.assertEqual(ile(2026, 12, 30, 12, 0), dt.date(2027, 2, 28))
+
+    def test_wolne_na_ekranie(self):
+        t = Tmp(baza([z(dzien=1, od="09:15")], [z(id="t2", dzien=1, od="11:15")]))
+        self.addCleanup(t.zamknij)
+        t.magazyn.dane["wolne"] = [{"od": "2026-12-23", "do": "2027-01-03"}]
+        for godzina in (4, 12, 21):
+            tekst = re.sub(r"(<[^>]+>)+", " ", ekran.glowny(t.magazyn.dane, t.zrodla, o(2026, 12, 30, godzina, 19)))
+            self.assertIn("Wolne do 3 stycznia", tekst)
+            self.assertIn("Bo: wolne", tekst)
+            self.assertNotIn(":15", tekst)
 
     def test_noc(self):
         d = baza()
         self.assertEqual([w_nocy(d, o(2026, 1, 5, h, m)) for h, m in ((22, 59), (23, 0), (5, 59), (6, 0))], [False, True, True, False])
+        jasny = ekran.noc(d, mock.Mock(pokoj=None), o(2026, 1, 5, 23, 30))
+        d["ustawienia"]["noc_przygaszona"] = True
+        self.assertNotEqual(jasny, ekran.noc(d, mock.Mock(pokoj=None), o(2026, 1, 5, 23, 30)))
         d["ustawienia"]["noc_wlaczona"] = False
         self.assertFalse(w_nocy(d, o(2026, 1, 5, 23, 30)))
 
@@ -151,22 +176,22 @@ class Odjazdy(unittest.TestCase):
         self.t.magazyn.dane["osoby"][0]["plan"] = [z(dzien=4, od="12:35", do="14:00", przedmiot="Algebra"), z(id="t2", dzien=4, od="14:15", do="16:00", przedmiot="Fizyka")]
         self.assertRegex(self.ekran(), r"Ala, za 35 min\s+12:35\s+1\s+Algebra")
         self.assertIn("Potem 14:15 Fizyka", self.ekran())
-        self.assertIn("trwają od 15 min", self.ekran(self.T + dt.timedelta(minutes=50)))
+        self.assertIn("Ala, od 15 min", self.ekran(self.T + dt.timedelta(minutes=50)))
         self.assertIn("Ala, za 84 min", self.ekran(self.T + dt.timedelta(minutes=51)))
         self.assertIn("Ala, 3 grudnia", self.ekran(self.T + dt.timedelta(hours=5)))
 
     def test_awaria(self):
-        self.assertIn("Nie mam jeszcze danych", self.ekran())
+        self.assertIn("Brak ZTM", self.ekran())
         self.ustaw(self.T - dt.timedelta(minutes=5), odjazd("10", self.T + dt.timedelta(minutes=9)))
         t = self.ekran()
-        self.assertIn("ZTM nie odpowiada. Dane z 11:55", t)
+        self.assertIn("Brak ZTM od 11:55", t)
         self.assertIn("12:09", t)
 
     def test_brak_kursow_to_nie_awaria(self):
         self.ustaw(self.T)
         t = self.ekran()
         self.assertIn("Brak odjazdów", t)
-        self.assertNotIn("nie odpowiada", t)
+        self.assertNotIn("Brak ZTM", t)
 
     def test_rozklad_bez_gps(self):
         self.ustaw(self.T, odjazd("10", self.T + dt.timedelta(minutes=20), None, "SCHEDULED"))
@@ -180,7 +205,7 @@ class Odjazdy(unittest.TestCase):
         self.assertIn("brak danych  od 10:00", self.ekran())
 
     def test_pokoj(self):
-        self.assertIn("niedostępny", self.ekran())
+        self.assertRegex(self.ekran(), r"w pokoju\s+brak")
         self.t.zrodla.pokoj = {"temp": 22.4, "wilg": 59}
         self.assertNotIn("Wywietrz", self.ekran())
         self.t.zrodla.pokoj = {"temp": 22.4, "wilg": 60}
